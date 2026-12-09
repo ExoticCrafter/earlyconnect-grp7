@@ -6,5 +6,5 @@ int main()
     int x=100;
     cout << x;
 
-    //Lapar.cpp 
+    //Lapar wei 
 }
