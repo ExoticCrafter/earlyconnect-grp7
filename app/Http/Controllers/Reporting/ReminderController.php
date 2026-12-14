@@ -26,14 +26,14 @@ class ReminderController extends Controller
         ]);
 
         return redirect()
-            ->route('reporting.reminders.index')
+            ->route('reporting.reminders')
             ->with('status', "Reminder #{$reminderID} preferences saved (Prototype only - not persisted to database).");
     }
 
     public function sendReminder(int $reminderID): RedirectResponse
     {
         return redirect()
-            ->route('reporting.reminders.index')
+            ->route('reporting.reminders')
             ->with('status', "Prototype only: Reminder #{$reminderID} notification triggered.");
     }
 }
