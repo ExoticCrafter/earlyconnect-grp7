@@ -14,6 +14,7 @@
         <a class="navbar-brand" href="{{ url('/') }}">EarlyConnect</a>
         <ul class="navbar-nav ms-auto align-items-center">
             @if (session('role') === 'parent')
+                <li class="nav-item"><a class="nav-link" href="{{ route('account.dashboard') }}">Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('account.children.index') }}">My Children</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('account.profile.edit') }}">My Profile</a></li>
             @endif

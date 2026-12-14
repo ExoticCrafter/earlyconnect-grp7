@@ -4,13 +4,23 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\RegisterRequest;
-use App\Support\Account\AccountDemo;
+use App\Support\DemoData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AccountController extends Controller
 {
+    // Parent dashboard (Account module). Admin dashboard belongs to Reporting.
+    public function dashboard(Request $request): View
+    {
+        return view('account.dashboard', [
+            'parent' => $request->session()->get('demo.parent', DemoData::parent()),
+            'childCount' => count($request->session()->get('demo.children', DemoData::children())),
+        ]);
+    }
+
     public function showRegister(): View
     {
         return view('account.register');
@@ -35,14 +45,16 @@ class AccountController extends Controller
         $request->session()->put('role', $role);
 
         if ($role === 'parent') {
-            $request->session()->put('demo.parent', AccountDemo::parent());
+            $request->session()->put('demo.parent', DemoData::parent());
 
-            return redirect()->route('account.children.index')
-                ->with('status', 'Welcome, '.AccountDemo::parent()['fullName'].'.');
+            return redirect()->route('account.dashboard')
+                ->with('status', 'Welcome, '.DemoData::parent()['fullName'].'.');
         }
 
-        // Admin pages belong to the Reporting module.
-        return redirect('/')->with('status', 'Logged in as NGO Administrator (prototype).');
+        // The admin dashboard belongs to the Reporting module. Until its route exists, go to the home page.
+        $target = Route::has('reporting.dashboard') ? route('reporting.dashboard') : url('/');
+
+        return redirect($target)->with('status', 'Logged in as NGO Administrator (prototype).');
     }
 
     public function logout(Request $request): RedirectResponse

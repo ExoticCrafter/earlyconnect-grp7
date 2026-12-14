@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\ChildRequest;
 use App\Http\Requests\Account\ParentProfileRequest;
-use App\Support\Account\AccountDemo;
+use App\Support\DemoData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -81,12 +81,12 @@ class ProfileController extends Controller
 
     private function parent(Request $request): array
     {
-        return $request->session()->get('demo.parent', AccountDemo::parent());
+        return $request->session()->get('demo.parent', DemoData::parent());
     }
 
     private function children(Request $request): array
     {
-        return $request->session()->get('demo.children', AccountDemo::children());
+        return $request->session()->get('demo.children', DemoData::children());
     }
 
     // Ownership check: a child must be in the logged-in parent's family.

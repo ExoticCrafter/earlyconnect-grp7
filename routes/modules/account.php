@@ -16,6 +16,8 @@ Route::name('account.')->group(function () {
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 
     Route::middleware(RequireDemoRole::class.':parent')->group(function () {
+        Route::get('/dashboard', [AccountController::class, 'dashboard'])->name('dashboard');
+
         Route::get('/profile', [ProfileController::class, 'editParent'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'updateParent'])->name('profile.update');
 

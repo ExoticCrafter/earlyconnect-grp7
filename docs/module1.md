@@ -24,6 +24,7 @@ Phase: clickable prototype (no database, migrations, models or tests yet; demo d
 | (button) | POST /login/parent | account.login.parent | AccountController@login |
 | (button) | POST /login/admin | account.login.admin | AccountController@login |
 | (button) | POST /logout | account.logout | AccountController@logout |
+| dashboard.blade.php | GET /dashboard | account.dashboard | AccountController@dashboard |
 | profile/edit.blade.php | GET /profile | account.profile.edit | ProfileController@editParent |
 | (form post) | PUT /profile | account.profile.update | ProfileController@updateParent |
 | children/index.blade.php | GET /children | account.children.index | ProfileController@indexChildren |
@@ -67,10 +68,10 @@ All routes are in `routes/modules/account.php`. Controllers are in `app/Http/Con
 
 Later (real build) feature tests: `tests/Feature/Account/RegisterTest`, `LoginTest`, `ChildProfileTest`, `ProfileOwnershipTest`.
 
-## 7. Questions for the PM
-1. Who builds the parent and admin dashboard pages after login (Reporting, or Account)?
-2. Should I add the demo parents and children to `app/Support/DemoData.php`, or does the PM do it (shared file)?
-3. Is NGOAdmin really linked to children (Views) in the build? (TBD in Core section 9)
-4. Is a login rate limit still wanted (Correction file), now that locking is removed?
-5. Parent `email` has no `{U}` in the Parent data dictionary table (NGOAdmin has). Is that a typo?
-6. Which demo email and password for the seeded parent and admin?
+## 7. PM decisions (answered on PR #12)
+1. Account builds the parent dashboard (`account.dashboard`); Reporting builds the admin dashboard.
+2. Demo data goes into `app/Support/DemoData.php` (P001 section added).
+3. NGOAdmin is linked to children (Views), as suggested by Dr Rozilawati. No screen in P001 yet.
+4. Login rate limit is wanted but not implemented yet.
+5. Do not use the `{U}` notation in the documents (not in the syllabus). The unique-email rule stays.
+6. Demo logins: parent `test` / `password`, NGO admin `admin` / `password`.
