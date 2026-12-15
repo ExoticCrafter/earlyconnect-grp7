@@ -21,6 +21,8 @@ class DemoData
             'fullName' => 'Siti Aminah',
             'email' => 'test@example.com',
             'phoneNumber' => '0123456789',
+            'address' => 'No. 12, Jalan Melati, 81310 Johor Bahru, Johor',
+            'educationLevel' => "Bachelor's degree",
             'consentGiven' => true,
         ];
     }

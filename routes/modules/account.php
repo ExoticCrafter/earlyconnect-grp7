@@ -29,5 +29,6 @@ Route::name('account.')->group(function () {
         Route::post('/children', [ProfileController::class, 'storeChild'])->name('children.store');
         Route::get('/children/{childID}/edit', [ProfileController::class, 'editChild'])->name('children.edit');
         Route::put('/children/{childID}', [ProfileController::class, 'updateChild'])->name('children.update');
+        Route::delete('/children/{childID}', [ProfileController::class, 'destroyChild'])->name('children.destroy');
     });
 });

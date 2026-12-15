@@ -32,6 +32,24 @@
             @error('phoneNumber') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
+        <div class="mb-3">
+            <label for="address" class="form-label">Address</label>
+            <textarea id="address" name="address" rows="2" placeholder="House no., street, postcode, city, state"
+                      class="form-control @error('address') is-invalid @enderror">{{ old('address', $parent['address'] ?? '') }}</textarea>
+            @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="educationLevel" class="form-label">Education Level</label>
+            <select id="educationLevel" name="educationLevel" class="form-select @error('educationLevel') is-invalid @enderror">
+                <option value="">Select education level</option>
+                @foreach (\App\Http\Requests\Account\ParentProfileRequest::EDUCATION_LEVELS as $level)
+                    <option value="{{ $level }}" @selected(old('educationLevel', $parent['educationLevel'] ?? '') === $level)>{{ $level }}</option>
+                @endforeach
+            </select>
+            @error('educationLevel') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
         <hr style="border-color:var(--ec-line)">
         <div class="d-flex justify-content-end gap-2">
             <a href="{{ route('account.dashboard') }}" class="btn btn-ec-outline">Cancel</a>
