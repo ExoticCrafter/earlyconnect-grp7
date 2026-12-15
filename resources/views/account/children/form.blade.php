@@ -1,4 +1,4 @@
-@extends('account._base')
+@extends('layouts.app')
 
 @section('title', $child !== null ? 'Edit Child Profile' : 'Add Child Profile')
 

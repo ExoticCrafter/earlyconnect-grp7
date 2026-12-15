@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'EarlyConnect') - EarlyConnect</title>
-    @include('account._styles')
+    @include('layouts.partials.styles')
 </head>
 <body>
 <div class="container-fluid p-0">
@@ -22,7 +22,7 @@
                     <div class="ec-alert err mb-4">{{ session('error') }}</div>
                 @endif
 
-                <a href="{{ url('/') }}" class="ec-logo mb-5">@include('account._leaf') EarlyConnect</a>
+                <a href="{{ url('/') }}" class="ec-logo mb-5">@include('layouts.partials.leaf') EarlyConnect</a>
 
                 @yield('content')
 
