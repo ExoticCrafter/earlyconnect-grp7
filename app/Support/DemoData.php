@@ -21,6 +21,16 @@ class DemoData
             'fullName' => 'Siti Aminah',
             'email' => 'test@example.com',
             'phoneNumber' => '0123456789',
+            'icNumber' => '900101-01-1234',
+            'citizenship' => 'Malaysian',
+            'relationshipToChild' => 'Parent',
+            'address' => 'No. 12, Jalan Melati, Taman Universiti',
+            'postcode' => '81300',
+            'city' => 'Skudai',
+            'state' => 'Johor',
+            'educationLevel' => "Bachelor's degree",
+            'occupation' => 'Teacher',
+            'monthlyIncome' => 'RM3,000 - RM3,999',
             'consentGiven' => true,
         ];
     }
@@ -135,6 +145,84 @@ class DemoData
     // P002 Screening  - add your demo data here
     // P004 Board      - add your demo data here
     // =====================================================================
+
+    // =====================================================================
+    // P004 Communication Board (UC007, UC008)
+    // One board per parent. Prototype: symbols use an emoji instead of an uploaded picture
+    // (custom images and voice recording are left out of the prototype, PM decision 15 Dec).
+    // Parent/Child Mode is a screen state kept in the session, not board data (DB P2 rule 9).
+    // Child Mode exit password (prototype only): 1234
+    // =====================================================================
+
+    public static function board(): array
+    {
+        return [
+            'boardID' => 1,
+            'parentID' => 1,
+            'adminID' => 1,
+            'voice' => 'en-GB',   // en-GB (English) | ms-MY (Bahasa Melayu)
+            'volume' => 80,       // 0 to 100
+        ];
+    }
+
+    /** Fixed category order (DB P2 business rule 5). */
+    public static function symbolCategories(): array
+    {
+        return ['How I Feel', 'Needs', 'Activities', 'People'];
+    }
+
+    /** Pictures a parent can choose from in the prototype (instead of uploading one). */
+    public static function symbolEmojis(): array
+    {
+        return ['😊', '😢', '😠', '🥱', '😨', '🤩', '🤕', '😌', '🍎', '🥤', '🚽', '🛏️', '🙋', '🤗', '✋',
+                '🧸', '🌳', '📖', '🎵', '🎨', '⚽', '👩', '👨', '👵', '👴', '👧', '👦', '🧑‍🏫', '🐱', '🚗'];
+    }
+
+    public static function symbols(): array
+    {
+        $rows = [
+            ['How I Feel', 'Happy', '😊', 'I feel happy'],
+            ['How I Feel', 'Sad', '😢', 'I feel sad'],
+            ['How I Feel', 'Angry', '😠', 'I feel angry'],
+            ['How I Feel', 'Tired', '🥱', 'I am tired'],
+            ['How I Feel', 'Scared', '😨', 'I feel scared'],
+            ['How I Feel', 'Excited', '🤩', 'I am excited'],
+            ['How I Feel', 'Hurt', '🤕', 'I am hurt'],
+            ['How I Feel', 'Calm', '😌', 'I feel calm'],
+            ['Needs', 'Hungry', '🍎', 'I am hungry'],
+            ['Needs', 'Thirsty', '🥤', 'I am thirsty'],
+            ['Needs', 'Toilet', '🚽', 'I need the toilet'],
+            ['Needs', 'Sleep', '🛏️', 'I want to sleep'],
+            ['Needs', 'Help', '🙋', 'Help me, please'],
+            ['Activities', 'Play', '🧸', 'I want to play'],
+            ['Activities', 'Outside', '🌳', 'I want to go outside'],
+            ['Activities', 'Book', '📖', 'Read me a book'],
+            ['Activities', 'Music', '🎵', 'I want music'],
+            ['People', 'Mum', '👩', 'I want Mum'],
+            ['People', 'Dad', '👨', 'I want Dad'],
+            ['People', 'Teacher', '🧑‍🏫', 'I want my teacher'],
+        ];
+
+        $symbols = [];
+        foreach ($rows as $i => [$category, $label, $emoji, $speechText]) {
+            $symbols[] = [
+                'symbolID' => $i + 1,
+                'boardID' => 1,
+                'label' => $label,
+                'imageFile' => null,   // real build: uploaded PNG/JPG
+                'emoji' => $emoji,     // prototype stand-in for imageFile
+                'category' => $category,
+                'speechText' => $speechText,
+            ];
+        }
+
+        return $symbols;
+    }
+
+    public static function childModeExitPassword(): string
+    {
+        return '1234';
+    }
 }
 class DemoData
 {
