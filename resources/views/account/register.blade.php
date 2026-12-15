@@ -1,62 +1,51 @@
-@extends('account._base')
+@extends('account._auth')
 
 @section('title', 'Register')
 
 @section('content')
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h1 class="h4 mb-3">Create a parent account</h1>
+<h1 class="mb-1" style="font-size:2rem">Create</h1>
+<p class="mb-4" style="color:var(--ec-muted);font-size:.85rem">Join us on this journey</p>
 
-        <form method="POST" action="{{ route('account.register.store') }}" novalidate>
-            @csrf
+<form method="POST" action="{{ route('account.register.store') }}" novalidate>
+    @csrf
 
-            <div class="mb-3">
-                <label for="fullName" class="form-label">Full name</label>
-                <input type="text" id="fullName" name="fullName" value="{{ old('fullName') }}"
-                       class="form-control @error('fullName') is-invalid @enderror">
-                @error('fullName') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}"
-                       class="form-control @error('email') is-invalid @enderror">
-                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="phoneNumber" class="form-label">Mobile phone number</label>
-                <input type="text" id="phoneNumber" name="phoneNumber" value="{{ old('phoneNumber') }}"
-                       placeholder="0123456789" class="form-control @error('phoneNumber') is-invalid @enderror">
-                @error('phoneNumber') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror">
-                <div class="form-text">At least 8 characters, with a letter and a number.</div>
-                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="password_confirmation" class="form-label">Confirm password</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control">
-            </div>
-
-            <div class="form-check mb-3">
-                <input type="checkbox" id="consentGiven" name="consentGiven" value="1"
-                       class="form-check-input @error('consentGiven') is-invalid @enderror"
-                       {{ old('consentGiven') ? 'checked' : '' }}>
-                <label for="consentGiven" class="form-check-label">
-                    I accept the privacy notice (PDPA) for the use of my family's data.
-                </label>
-                @error('consentGiven') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <button type="submit" class="btn btn-primary">Register</button>
-            <a href="{{ route('account.login') }}" class="btn btn-link">I already have an account</a>
-        </form>
+    <div class="mb-3">
+        <input type="text" name="fullName" value="{{ old('fullName') }}" placeholder="Full Name"
+               class="form-control @error('fullName') is-invalid @enderror" aria-label="Full name">
+        @error('fullName') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
-</div>
+    <div class="mb-3">
+        <input type="email" name="email" value="{{ old('email') }}" placeholder="Email"
+               class="form-control @error('email') is-invalid @enderror" aria-label="Email">
+        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <input type="text" name="phoneNumber" value="{{ old('phoneNumber') }}" placeholder="Mobile Phone Number (e.g. 0123456789)"
+               class="form-control @error('phoneNumber') is-invalid @enderror" aria-label="Mobile phone number">
+        @error('phoneNumber') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <input type="password" name="password" placeholder="Password"
+               class="form-control @error('password') is-invalid @enderror" aria-label="Password">
+        <div class="form-text" style="font-size:.7rem">At least 8 characters, with a letter and a number.</div>
+        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <input type="password" name="password_confirmation" placeholder="Confirm Password" class="form-control" aria-label="Confirm password">
+    </div>
+
+    <div class="form-check mb-4">
+        <input type="checkbox" id="consentGiven" name="consentGiven" value="1"
+               class="form-check-input @error('consentGiven') is-invalid @enderror" {{ old('consentGiven') ? 'checked' : '' }}>
+        <label for="consentGiven" class="form-check-label" style="font-size:.75rem">
+            I accept the privacy notice (PDPA) for the use of my family's data.
+        </label>
+        @error('consentGiven') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <button type="submit" class="btn btn-ec w-100">Sign Up</button>
+</form>
+
+<p class="text-center mt-4 mb-0" style="font-size:.8rem">Already have an account?
+    <a href="{{ route('account.login') }}" class="fw-bold">Log in</a></p>
 @endsection
