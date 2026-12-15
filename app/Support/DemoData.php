@@ -136,3 +136,42 @@ class DemoData
     // P004 Board      - add your demo data here
     // =====================================================================
 }
+class DemoData
+{
+    public static function children()
+    {
+        return [
+            [
+                'childID' => 1,
+                'fullName' => 'Aisyah'
+            ]
+        ];
+    }
+
+    public static function screeningQuestions()
+    {
+        $questions = [];
+
+        for ($i = 1; $i <= 20; $i++) {
+
+            $questions[] = [
+                'questionID' => $i,
+                'questionText' => "Placeholder Question {$i}"
+            ];
+        }
+
+        return $questions;
+    }
+
+    public static function screeningHistory()
+    {
+        return [
+            [
+                'screeningID' => 1,
+                'date' => '2026-12-01',
+                'score' => 2,
+                'risk' => 'Low'
+            ]
+        ];
+    }
+}
