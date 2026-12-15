@@ -22,8 +22,8 @@ class ProfileController extends Controller
     public function updateParent(ParentProfileRequest $request): RedirectResponse
     {
         $parent = $this->parent($request);
-        $parent['fullName'] = $request->validated('fullName');
-        $parent['phoneNumber'] = $request->validated('phoneNumber');
+        // All validated fields (name, IC, citizenship, relationship, phone, address, education, occupation, income).
+        $parent = array_merge($parent, $request->validated());
         $request->session()->put('demo.parent', $parent);
 
         return redirect()->route('account.profile.edit')->with('status', 'Profile updated.');
@@ -52,6 +52,7 @@ class ProfileController extends Controller
             'fullName' => $request->validated('fullName'),
             'gender' => $request->validated('gender'),
             'dateOfBirth' => $request->validated('dateOfBirth'),
+            'myKidNumber' => $request->validated('myKidNumber'),
         ];
         $request->session()->put('demo.children', $children);
 
@@ -75,6 +76,20 @@ class ProfileController extends Controller
         $request->session()->put('demo.children', $children);
 
         return redirect()->route('account.children.index')->with('status', 'Child profile updated.');
+    }
+
+    public function destroyChild(Request $request, int $childID): RedirectResponse
+    {
+        $child = $this->findChild($request, $childID); // 404 if it is not this parent's child
+
+        $children = array_values(array_filter(
+            $this->children($request),
+            fn (array $c) => $c['childID'] !== $childID
+        ));
+        $request->session()->put('demo.children', $children);
+
+        return redirect()->route('account.children.index')
+            ->with('status', $child['fullName'].'\'s profile was deleted.');
     }
 
     // ---- Helpers (prototype data lives in the session) ------------------

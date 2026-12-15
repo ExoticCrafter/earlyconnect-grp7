@@ -16,6 +16,9 @@ Route::name('account.')->group(function () {
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 
     Route::middleware(RequireDemoRole::class.':parent')->group(function () {
+        // Stand-in page for links to other modules whose routes do not exist yet (so no button is dead).
+        Route::get('/coming-soon/{page}', [AccountController::class, 'soon'])->name('soon');
+
         Route::get('/dashboard', [AccountController::class, 'dashboard'])->name('dashboard');
 
         Route::get('/profile', [ProfileController::class, 'editParent'])->name('profile.edit');
@@ -26,5 +29,6 @@ Route::name('account.')->group(function () {
         Route::post('/children', [ProfileController::class, 'storeChild'])->name('children.store');
         Route::get('/children/{childID}/edit', [ProfileController::class, 'editChild'])->name('children.edit');
         Route::put('/children/{childID}', [ProfileController::class, 'updateChild'])->name('children.update');
+        Route::delete('/children/{childID}', [ProfileController::class, 'destroyChild'])->name('children.destroy');
     });
 });
