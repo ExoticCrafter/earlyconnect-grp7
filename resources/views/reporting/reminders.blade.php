@@ -64,7 +64,14 @@
                     <div style="border-top:1px solid #ECEAE2; padding-top:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
                         <span style="color:#7A847D; font-size:0.85rem;">Keep your child's screening schedule on track.</span>
                         <div style="display:flex; gap:0.6rem;">
-                            <button type="submit" formaction="{{ route('reporting.reminders.send', $reminder['reminderID']) }}" formmethod="POST" style="background:#F3F4EF; border:1px solid #D4D8CE; color:#2F3E34; padding:0.55rem 1rem; border-radius:10px; font-weight:600; font-size:0.88rem; cursor:pointer;">
+                            {{-- [AI PHASE 1 INSTRUCTION]: Remove this "Test Send" prototype button once scheduled reminders (`php artisan reminders:send`) and the real in-app notification bell drawer are implemented. --}}
+                            <button
+                                type="submit"
+                                name="_method"
+                                value="POST"
+                                formaction="{{ route('reporting.reminders.send', $reminder['reminderID']) }}"
+                                formmethod="POST"
+                                style="background:#F3F4EF; border:1px solid #D4D8CE; color:#2F3E34; padding:0.55rem 1rem; border-radius:10px; font-weight:600; font-size:0.88rem; cursor:pointer;">
                                 Test Send
                             </button>
                             <button type="submit" style="background:#D9E5D6; border:none; color:#233329; padding:0.55rem 1.2rem; border-radius:10px; font-weight:600; font-size:0.88rem; cursor:pointer;">
@@ -77,4 +84,36 @@
         @endforeach
     </div>
 </div>
+
+{{-- [AI PHASE 1 INSTRUCTION]: Replace this prototype browser-toast script with a real database-backed In-App Notification bell/drawer in `layouts/app.blade.php` querying `Reminder` records where `method = 'in-app'`, `isEnabled = true`, and `dueDate <= today`. --}}
+@if (session('browser_toast'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toastData = @json(session('browser_toast'));
+
+        function triggerBrowserNotification() {
+            if (!('Notification' in window)) {
+                alert(toastData.title + '\n\n' + toastData.body);
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                new Notification(toastData.title, { body: toastData.body });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(function (permission) {
+                    if (permission === 'granted') {
+                        new Notification(toastData.title, { body: toastData.body });
+                    } else {
+                        alert(toastData.title + '\n\n' + toastData.body);
+                    }
+                });
+            } else {
+                alert(toastData.title + '\n\n' + toastData.body);
+            }
+        }
+
+        triggerBrowserNotification();
+    });
+</script>
+@endif
 @endsection
