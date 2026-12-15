@@ -40,6 +40,9 @@
                         <div class="col-5"><div style="font-size:.65rem;color:var(--ec-muted)">Gender</div>{{ $child['gender'] }}</div>
                         <div class="col-7"><div style="font-size:.65rem;color:var(--ec-muted)">Date of Birth</div>{{ \Carbon\Carbon::parse($child['dateOfBirth'])->format('j F Y') }}</div>
                     </div>
+                    @if (!empty($child['myKidNumber']))
+                        <div class="mb-3" style="font-size:.85rem"><div style="font-size:.65rem;color:var(--ec-muted)">MyKid No.</div>{{ $child['myKidNumber'] }}</div>
+                    @endif
                     <div class="d-flex gap-2">
                         <a href="{{ route('account.children.edit', $child['childID']) }}" class="btn btn-ec-outline btn-sm flex-fill">Edit</a>
                         <form method="POST" action="{{ route('account.children.destroy', $child['childID']) }}" class="flex-fill"

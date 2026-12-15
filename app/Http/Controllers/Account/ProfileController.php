@@ -22,10 +22,8 @@ class ProfileController extends Controller
     public function updateParent(ParentProfileRequest $request): RedirectResponse
     {
         $parent = $this->parent($request);
-        $parent['fullName'] = $request->validated('fullName');
-        $parent['phoneNumber'] = $request->validated('phoneNumber');
-        $parent['address'] = $request->validated('address');
-        $parent['educationLevel'] = $request->validated('educationLevel');
+        // All validated fields (name, IC, citizenship, relationship, phone, address, education, occupation, income).
+        $parent = array_merge($parent, $request->validated());
         $request->session()->put('demo.parent', $parent);
 
         return redirect()->route('account.profile.edit')->with('status', 'Profile updated.');
@@ -54,6 +52,7 @@ class ProfileController extends Controller
             'fullName' => $request->validated('fullName'),
             'gender' => $request->validated('gender'),
             'dateOfBirth' => $request->validated('dateOfBirth'),
+            'myKidNumber' => $request->validated('myKidNumber'),
         ];
         $request->session()->put('demo.children', $children);
 

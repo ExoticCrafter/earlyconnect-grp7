@@ -10,7 +10,7 @@
 
 <div class="ec-panel p-4" style="max-width:520px">
     <h2 class="h5 mb-0">Child information</h2>
-    <p style="font-size:.7rem;color:var(--ec-muted)">All fields are required.</p>
+    <p style="font-size:.7rem;color:var(--ec-muted)">All fields are required except MyKid number.</p>
 
     <form method="POST"
           action="{{ $editing ? route('account.children.update', $child['childID']) : route('account.children.store') }}" novalidate>
@@ -42,6 +42,14 @@
                 @endforeach
             </select>
             @error('gender') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="myKidNumber" class="form-label">MyKid / IC Number <span class="fw-normal" style="color:var(--ec-muted)">(optional)</span></label>
+            <input type="text" id="myKidNumber" name="myKidNumber" placeholder="e.g. 230312-01-1234"
+                   value="{{ old('myKidNumber', $child['myKidNumber'] ?? '') }}"
+                   class="form-control @error('myKidNumber') is-invalid @enderror">
+            @error('myKidNumber') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
         <hr style="border-color:var(--ec-line)">
