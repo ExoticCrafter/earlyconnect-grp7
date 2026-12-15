@@ -40,7 +40,7 @@
     @include('layouts.partials.styles')
     <style>
         .ec-top{background:var(--ec-card);border-bottom:1px solid var(--ec-line);height:56px;position:sticky;top:0;z-index:10}
-        .ec-side{width:230px;flex:0 0 230px;background:#f1efe3;border-right:1px solid var(--ec-line);min-height:calc(100vh - 56px);display:flex;flex-direction:column;padding:1rem .75rem}
+        .ec-side{width:230px;flex:0 0 230px;background:#f1efe3;border-right:1px solid var(--ec-line);position:sticky;top:56px;align-self:flex-start;height:calc(100vh - 56px);overflow-y:auto;display:flex;flex-direction:column;padding:1rem .75rem}
         .ec-link{display:flex;align-items:center;gap:.65rem;padding:.6rem .8rem;border-radius:10px;font-size:.8rem;text-decoration:none;color:var(--ec-ink);margin-bottom:.25rem;background:none;border:0;width:100%;text-align:left;font-family:inherit}
         .ec-link:hover{background:#e8e6d8}
         .ec-link.active{background:var(--ec-green);font-weight:700}
@@ -48,9 +48,9 @@
         .ec-avatar{width:32px;height:32px;border-radius:50%;background:#e9c9c4;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem}
         .ec-panel{background:var(--ec-card);border:1px solid var(--ec-line);border-radius:20px;box-shadow:0 4px 14px rgba(74,93,74,.07)}
         .ec-main{flex:1 1 auto;min-width:0;padding:2rem 2.5rem;position:relative;z-index:1}
-        .ec-deco{position:fixed;left:230px;right:0;bottom:0;height:240px;z-index:0;pointer-events:none}
+        .ec-deco{position:fixed;left:230px;width:calc(100% - 230px);bottom:0;height:240px;z-index:0;pointer-events:none}
         .ec-sun{position:fixed;top:78px;right:48px;z-index:0;pointer-events:none}
-        @media (max-width:767px){.ec-side{display:none}.ec-main{padding:1.25rem}.ec-deco{left:0}}
+        @media (max-width:767px){.ec-side{display:none}.ec-main{padding:1.25rem}.ec-deco{left:0;width:100%}}
     </style>
     @stack('styles')
 </head>
