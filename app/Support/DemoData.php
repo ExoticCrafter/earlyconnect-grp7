@@ -21,6 +21,16 @@ class DemoData
             'fullName' => 'Siti Aminah',
             'email' => 'test@example.com',
             'phoneNumber' => '0123456789',
+            'icNumber' => '900101-01-1234',
+            'citizenship' => 'Malaysian',
+            'relationshipToChild' => 'Parent',
+            'address' => 'No. 12, Jalan Melati, Taman Universiti',
+            'postcode' => '81300',
+            'city' => 'Skudai',
+            'state' => 'Johor',
+            'educationLevel' => "Bachelor's degree",
+            'occupation' => 'Teacher',
+            'monthlyIncome' => 'RM3,000 - RM3,999',
             'consentGiven' => true,
         ];
     }

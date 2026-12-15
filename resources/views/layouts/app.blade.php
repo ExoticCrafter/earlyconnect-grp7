@@ -47,8 +47,10 @@
         .ec-link svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .ec-avatar{width:32px;height:32px;border-radius:50%;background:#e9c9c4;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem}
         .ec-panel{background:var(--ec-card);border:1px solid var(--ec-line);border-radius:20px;box-shadow:0 4px 14px rgba(74,93,74,.07)}
-        .ec-main{flex:1 1 auto;min-width:0;padding:2rem 2.5rem}
-        @media (max-width:767px){.ec-side{display:none}.ec-main{padding:1.25rem}}
+        .ec-main{flex:1 1 auto;min-width:0;padding:2rem 2.5rem;position:relative;z-index:1}
+        .ec-deco{position:fixed;left:230px;right:0;bottom:0;height:240px;z-index:0;pointer-events:none}
+        .ec-sun{position:fixed;top:78px;right:48px;z-index:0;pointer-events:none}
+        @media (max-width:767px){.ec-side{display:none}.ec-main{padding:1.25rem}.ec-deco{left:0}}
     </style>
     @stack('styles')
 </head>
@@ -62,6 +64,7 @@
     </span>
 </header>
 
+@include('layouts.partials.deco')
 <div class="d-flex">
     <nav class="ec-side">
         @foreach ($nav as [$label, $routeName, $pattern, $icon])
