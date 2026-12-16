@@ -1,166 +1,87 @@
 {{-- Communication Board, Parent Mode (UC007). Figma 6.2.4.1 (board), 6.2.4.2 (add/edit symbol), 6.2.4.3 (board settings).
      Add/Edit Symbol and Board Settings open as popups on this page. --}}
+@extends('layouts.app')
+
+@section('title', 'Communication Board')
+
+@push('styles')
+<style>
+    /* Communication Board page. Everything is scoped under .board-page so it does not clash with the shared layout. */
+    .board-page { --bg:#F6F3EC; --panel:#FBFAF5; --card:#FDFCF8; --line:#ECE7DC; --ink:#2F3E34; --muted:#6B756E;
+        --sage:#DCE7D8; --sage-ink:#2F4A35; --sage-line:#8FB08A; --tile-bg:#F7EFDD; --red:#C8463D; }
+    .board-page .hidden { display:none !important; }
+    .board-page button { font:inherit; }
+    .board-page .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:26px; }
+    .board-page .head h1 { font-size:2rem; margin:0 0 6px; }
+    .board-page .head p { margin:0; color:var(--ec-muted); font-size:.85rem; }
+    .board-page .bd-btn { border-radius:12px; padding:.7rem 1.2rem; font-size:.85rem; font-weight:600; cursor:pointer; border:1px solid var(--ec-line); background:var(--ec-card); color:var(--ec-ink); }
+    .board-page .bd-btn:hover { background:#f1eee2; }
+    .board-page .bd-btn-sage { background:var(--ec-green); border-color:var(--ec-green); font-weight:700; box-shadow:0 2px 4px rgba(74,93,74,.12); }
+    .board-page .bd-btn-sage:hover { background:var(--ec-green-d); }
+    .board-page .bd-btn-row { display:flex; gap:12px; }
+
+    .board-page .tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px; }
+    .board-page .tab { background:var(--ec-card); border:1px solid var(--ec-line); border-radius:14px; padding:.6rem 1.1rem; font-size:.85rem; color:var(--ec-muted); cursor:pointer; }
+    .board-page .tab.active { background:var(--ec-green); border-color:var(--ec-green); color:var(--ec-ink); font-weight:700; }
+
+    .board-page .grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:17px; }
+    .board-page .tile { position:relative; background:var(--ec-card); border:1px solid var(--ec-line); border-radius:16px; min-height:194px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; cursor:pointer; color:var(--ec-ink); }
+    .board-page .tile .pic { width:88px; height:88px; border-radius:18px; background:var(--tile-bg); display:flex; align-items:center; justify-content:center; }
+    .board-page .tile .label { font-size:1.05rem; font-weight:700; }
+    .board-page .tile .edit { position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%;
+        background:#F0EEE7; border:0; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .board-page .tile.add { border:2px dashed var(--sage-line); background:transparent; color:#4E6B4F; font-weight:700; font-size:1rem; gap:10px; }
+
+    /* Popups */
+    .board-page .overlay { position:fixed; inset:0; background:rgba(110,120,105,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .board-page .overlay.open { display:flex; }
+    .board-page .dialog { background:var(--card); border-radius:18px; padding:28px 30px; width:440px; max-width:100%; max-height:92vh; overflow-y:auto; color:var(--ink); }
+    .board-page .dialog.wide { width:480px; }
+    .board-page .dialog h2 { font-size:1.5rem; margin:0 0 20px; }
+    .board-page .field { margin-bottom:16px; }
+    .board-page .field label, .board-page .field .lbl { display:block; font-weight:700; font-size:.85rem; margin-bottom:7px; }
+    .board-page .field input[type=text], .board-page .field select { width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font:inherit; font-size:.95rem; background:#fff; color:var(--ink); }
+    .board-page .field .invalid { border-color:var(--red) !important; }
+    .board-page .err { color:var(--red); font-size:.8rem; margin-top:5px; }
+    .board-page .hint { color:var(--muted); font-size:.75rem; margin-top:5px; }
+    .board-page .emoji-grid { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; border:1px dashed #D8D3C6; border-radius:12px; padding:10px; }
+    .board-page .emoji-grid.invalid { border-color:var(--red); }
+    .board-page .emoji-opt input { display:none; }
+    .board-page .emoji-opt span { display:flex; align-items:center; justify-content:center; height:40px; border-radius:9px; font-size:24px; cursor:pointer; }
+    .board-page .emoji-opt input:checked + span { background:var(--sage); outline:2px solid var(--sage-line); }
+    .board-page .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; align-items:center; }
+    .board-page .dialog-actions .left { margin-right:auto; }
+    .board-page .link-danger { background:none; border:0; color:var(--red); font-weight:600; cursor:pointer; padding:0; font-size:.85rem; }
+    .board-page .range-row { display:flex; justify-content:space-between; font-weight:700; font-size:.85rem; margin-bottom:8px; }
+    .board-page input[type=range] { width:100%; accent-color:#7FA37A; }
+    .board-page .bd-toast { position:fixed; right:24px; bottom:24px; background:#fff; border-radius:12px; padding:14px 18px;
+        box-shadow:0 6px 24px rgba(0,0,0,.08); display:flex; gap:10px; align-items:center; font-size:.9rem; z-index:60; color:var(--ink); }
+    .board-page .bd-toast .tick { width:24px; height:24px; border-radius:50%; background:#5E9A5E; display:flex; align-items:center; justify-content:center; }
+
+    @media (max-width:1100px) { .board-page .grid { grid-template-columns:repeat(3, 1fr); } }
+    @media (max-width:760px) { .board-page .grid { grid-template-columns:repeat(2, 1fr); } .board-page .head { flex-direction:column; } }
+</style>
+@endpush
+
+@section('content')
 @php
     $allSymbols = collect($symbolsByCategory)->flatten(1);
     $errorsFor = fn (array $fields) => collect($fields)->contains(fn ($f) => $errors->has($f));
     $openSymbol = $errorsFor(['label', 'category', 'speechText', 'emoji']);
     $openSettings = $errorsFor(['voice', 'volume']);
-    $sidebar = [
-        ['account.dashboard', 'Dashboard', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
-        ['account.children.index', 'Child Profiles', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
-        ['screening.index', 'M-CHAT-R Screening', 'M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4'],
-        ['screening.history', 'Screening History', 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'],
-        ['reporting.reminders', 'Reminders', 'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'],
-        ['board.index', 'Communication Board', 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],
-    ];
 @endphp
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Communication Board - EarlyConnect</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #F6F3EC; --panel: #FBFAF5; --card: #FDFCF8; --line: #ECE7DC; --ink: #2F3E34; --muted: #6B756E;
-            --sage: #DCE7D8; --sage-ink: #2F4A35; --sage-line: #8FB08A; --tile-bg: #F7EFDD; --red: #C8463D;
-        }
-        * { box-sizing: border-box; }
-        body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; }
-        .serif { font-family: Georgia, 'Times New Roman', serif; font-weight: 500; }
-
-        /* Top bar */
-        .topbar { height: 72px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex;
-                  align-items: center; justify-content: space-between; padding: 0 32px; position: sticky; top: 0; z-index: 5; }
-        .brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; }
-        .account { display: flex; align-items: center; gap: 22px; }
-        .account .divider { width: 1px; height: 36px; background: var(--line); }
-        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #F3DEDB; display: flex; align-items: center; justify-content: center; }
-        .account small { display: block; color: var(--muted); font-size: 12px; }
-
-        /* Sidebar */
-        .layout { display: flex; min-height: calc(100vh - 72px); }
-        .sidebar { width: 248px; background: var(--panel); border-right: 1px solid var(--line); padding: 20px 12px;
-                   display: flex; flex-direction: column; justify-content: space-between; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px;
-                    color: var(--muted); font-size: 14px; font-weight: 600; margin-bottom: 4px; width: 100%;
-                    background: none; border: 0; cursor: pointer; text-align: left; }
-        .nav-item:hover { background: #F1EFE7; }
-        .nav-item.active { background: var(--sage); color: var(--sage-ink); }
-        .nav-item.disabled { opacity: .5; cursor: default; }
-        .nav-bottom { border-top: 1px solid var(--line); padding-top: 12px; }
-
-        /* Main */
-        main { flex: 1; padding: 36px 40px; }
-        .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
-        .head h1 { font-size: 36px; margin: 0 0 8px; }
-        .head p { margin: 0; color: var(--muted); font-size: 14px; }
-        .btn { border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
-        .btn-sage { background: var(--sage); border-color: var(--sage); color: var(--sage-ink); }
-        .btn-row { display: flex; gap: 12px; }
-
-        .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
-        .tab { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 17px; font-size: 14px; color: var(--muted); cursor: pointer; }
-        .tab.active { background: var(--sage); border-color: var(--sage); color: var(--sage-ink); font-weight: 700; }
-
-        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 17px; }
-        .tile { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; min-height: 194px;
-                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; cursor: pointer; }
-        .tile .pic { width: 88px; height: 88px; border-radius: 18px; background: var(--tile-bg); display: flex; align-items: center; justify-content: center; }
-        .tile .label { font-size: 17px; font-weight: 700; }
-        .tile .edit { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%;
-                      background: #F0EEE7; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .tile.add { border: 2px dashed var(--sage-line); background: transparent; color: #4E6B4F; font-weight: 700; font-size: 16px; gap: 10px; }
-        .hidden { display: none !important; }
-
-        /* Popups */
-        .overlay { position: fixed; inset: 0; background: rgba(110, 120, 105, .55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-        .overlay.open { display: flex; }
-        .dialog { background: var(--card); border-radius: 18px; padding: 28px 30px; width: 440px; max-width: 100%; max-height: 92vh; overflow-y: auto; }
-        .dialog.wide { width: 480px; }
-        .dialog h2 { font-size: 24px; margin: 0 0 20px; }
-        .field { margin-bottom: 16px; }
-        .field label, .field .lbl { display: block; font-weight: 700; font-size: 14px; margin-bottom: 7px; }
-        .field input[type=text], .field select { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
-        .field .invalid { border-color: var(--red) !important; }
-        .err { color: var(--red); font-size: 13px; margin-top: 5px; }
-        .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
-        .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; border: 1px dashed #D8D3C6; border-radius: 12px; padding: 10px; }
-        .emoji-grid.invalid { border-color: var(--red); }
-        .emoji-opt input { display: none; }
-        .emoji-opt span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 9px; font-size: 24px; cursor: pointer; }
-        .emoji-opt input:checked + span { background: var(--sage); outline: 2px solid var(--sage-line); }
-        .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; align-items: center; }
-        .dialog-actions .left { margin-right: auto; }
-        .link-danger { background: none; border: 0; color: var(--red); font-weight: 600; cursor: pointer; padding: 0; font-size: 14px; }
-        .range-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
-        input[type=range] { width: 100%; accent-color: #7FA37A; }
-
-        .toast { position: fixed; right: 24px; bottom: 24px; background: #fff; border-radius: 12px; padding: 14px 18px;
-                 box-shadow: 0 6px 24px rgba(0,0,0,.08); display: flex; gap: 10px; align-items: center; font-size: 15px; z-index: 20; }
-        .toast .tick { width: 24px; height: 24px; border-radius: 50%; background: #5E9A5E; display: flex; align-items: center; justify-content: center; }
-
-        @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-        @media (max-width: 760px) { .sidebar { display: none; } main { padding: 20px; } .grid { grid-template-columns: repeat(2, 1fr); } .head { flex-direction: column; } }
-    </style>
-</head>
-<body>
-
-<header class="topbar">
-    <a href="{{ route('account.dashboard') }}" class="brand">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4E6B4F" stroke-width="1.8"><path d="M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg>
-        EarlyConnect
-    </a>
-    <div class="account">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B756E" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg>
-        <span class="divider"></span>
-        <span class="avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B756E" stroke-width="1.8"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></span>
-        <span style="font-weight:700; font-size:14px;">Parent account<small>Parent</small></span>
-    </div>
-</header>
-
-<div class="layout">
-    <aside class="sidebar">
-        <nav>
-            @foreach ($sidebar as [$routeName, $label, $icon])
-                @php $svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'.$icon.'"/></svg>'; @endphp
-                @if (Route::has($routeName))
-                    <a href="{{ route($routeName) }}" class="nav-item {{ $routeName === 'board.index' ? 'active' : '' }}">{!! $svg !!} {{ $label }}</a>
-                @else
-                    <span class="nav-item disabled" title="Coming soon">{!! $svg !!} {{ $label }}</span>
-                @endif
-            @endforeach
-        </nav>
-        <div class="nav-bottom">
-            <a href="{{ route('account.profile.edit') }}" class="nav-item">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-                Settings
-            </a>
-            <form method="POST" action="{{ route('account.logout') }}">
-                @csrf
-                <button type="submit" class="nav-item">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                    Logout
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    <main>
+<div class="board-page">
         <div class="head">
             <div>
-                <h1 class="serif">Communication Board</h1>
+                <h1>Communication Board</h1>
                 <p>Set up your child's communication board</p>
             </div>
-            <div class="btn-row">
-                <button type="button" class="btn" onclick="openSettings()">Board Settings</button>
+            <div class="bd-btn-row">
+                <button type="button" class="bd-btn" onclick="openSettings()">Board Settings</button>
                 <form method="POST" action="{{ route('board.child.enter') }}">
                     @csrf
-                    <button type="submit" class="btn btn-sage">Start Child Mode</button>
+                    <button type="submit" class="bd-btn bd-btn-sage">Start Child Mode</button>
                 </form>
             </div>
         </div>
@@ -189,13 +110,16 @@
                 Add Symbol
             </button>
         </div>
-    </main>
-</div>
+    </div>
+@endsection
 
+{{-- Popups, toast and scripts go at the end of <body> so the dark overlay covers the whole page. --}}
+@push('scripts')
+<div class="board-page">
 {{-- Add / Edit Symbol popup (Figma 6.2.4.2) --}}
 <div class="overlay {{ $openSymbol ? 'open' : '' }}" id="symbol-overlay">
     <div class="dialog wide" role="dialog" aria-labelledby="symbol-title">
-        <h2 class="serif" id="symbol-title">{{ old('editSymbolID') ? 'Edit Symbol' : 'Add Symbol' }}</h2>
+        <h2 id="symbol-title">{{ old('editSymbolID') ? 'Edit Symbol' : 'Add Symbol' }}</h2>
         <form method="POST" id="symbol-form"
               action="{{ old('editSymbolID') ? route('board.symbols.update', old('editSymbolID')) : route('board.symbols.store') }}">
             @csrf
@@ -241,8 +165,8 @@
 
             <div class="dialog-actions">
                 <button type="button" class="link-danger left hidden" id="delete-btn" onclick="deleteSymbol()">Delete symbol</button>
-                <button type="button" class="btn" onclick="closeOverlay('symbol-overlay')">Cancel</button>
-                <button type="submit" class="btn btn-sage">Save</button>
+                <button type="button" class="bd-btn" onclick="closeOverlay('symbol-overlay')">Cancel</button>
+                <button type="submit" class="bd-btn bd-btn-sage">Save</button>
             </div>
         </form>
         <form method="POST" id="delete-form" class="hidden">
@@ -255,7 +179,7 @@
 {{-- Board Settings popup (Figma 6.2.4.3) --}}
 <div class="overlay {{ $openSettings ? 'open' : '' }}" id="settings-overlay">
     <div class="dialog" role="dialog" aria-labelledby="settings-title">
-        <h2 class="serif" id="settings-title">Board Settings</h2>
+        <h2 id="settings-title">Board Settings</h2>
         <form method="POST" action="{{ route('board.settings.update') }}">
             @csrf
             @method('PUT')
@@ -273,26 +197,26 @@
                        oninput="document.getElementById('volume-value').textContent = this.value">
                 @error('volume')<div class="err">{{ $message }}</div>@enderror
             </div>
-            <button type="button" class="btn" onclick="testSound()" style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="bd-btn" onclick="testSound()" style="display:flex; gap:8px; align-items:center;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
                 Test sound
             </button>
             <div class="dialog-actions">
-                <button type="button" class="btn" onclick="closeOverlay('settings-overlay')">Cancel</button>
-                <button type="submit" class="btn btn-sage">Save</button>
+                <button type="button" class="bd-btn" onclick="closeOverlay('settings-overlay')">Cancel</button>
+                <button type="submit" class="bd-btn bd-btn-sage">Save</button>
             </div>
         </form>
     </div>
 </div>
 
 @if (session('status') || session('notice'))
-    <div class="toast" id="toast">
+    <div class="bd-toast" id="toast">
         <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span>
         {{ session('status') ?? session('notice') }}
     </div>
 @endif
 
-<div id="speak-warning" class="toast hidden" style="left:24px; right:auto;"></div>
+<div id="speak-warning" class="bd-toast hidden" style="left:24px; right:auto;"></div>
 
 @include('board._speak')
 <script>
@@ -367,5 +291,5 @@
     const toast = document.getElementById('toast');
     if (toast) setTimeout(() => toast.remove(), 3000);
 </script>
-</body>
-</html>
+</div>
+@endpush
