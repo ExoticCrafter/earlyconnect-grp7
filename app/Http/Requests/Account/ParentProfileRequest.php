@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Account;
 
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 // Parent personal information, following the applicant / next-of-kin section (Section A) of the BPPOKU form.
@@ -37,16 +38,16 @@ class ParentProfileRequest extends FormRequest
         return [
             'fullName' => ['required', 'string', 'max:100'],
             'icNumber' => ['required', 'regex:/^\d{6}-?\d{2}-?\d{4}$/'],
-            'citizenship' => ['required', 'in:'.implode(',', self::CITIZENSHIPS)],
-            'relationshipToChild' => ['required', 'in:'.implode(',', self::RELATIONSHIPS)],
+            'citizenship' => ['required', Rule::in(self::CITIZENSHIPS)],
+            'relationshipToChild' => ['required', Rule::in(self::RELATIONSHIPS)],
             'phoneNumber' => ['required', 'regex:/^(\+?60|0)1[0-9]{8,9}$/'],
             'address' => ['required', 'string', 'max:255'],
             'postcode' => ['required', 'regex:/^\d{5}$/'],
             'city' => ['required', 'string', 'max:60'],
-            'state' => ['required', 'in:'.implode(',', self::STATES)],
-            'educationLevel' => ['required', 'in:'.implode(',', self::EDUCATION_LEVELS)],
+            'state' => ['required', Rule::in(self::STATES)],
+            'educationLevel' => ['required', Rule::in(self::EDUCATION_LEVELS)],
             'occupation' => ['required', 'string', 'max:100'],
-            'monthlyIncome' => ['required', 'in:'.implode(',', self::INCOME_BANDS)],
+            'monthlyIncome' => ['required', Rule::in(self::INCOME_BANDS)],
         ];
     }
 
