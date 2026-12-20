@@ -26,6 +26,7 @@ class CommunicationController extends Controller
             'board' => $this->board($request),
             'symbolsByCategory' => $this->symbolsByCategory($request),
             'emojis' => DemoData::symbolEmojis(),
+            'children' => $this->children($request),
         ]);
     }
 
@@ -100,8 +101,15 @@ class CommunicationController extends Controller
 
     public function enterChildMode(Request $request): RedirectResponse
     {
+        // The parent picks which child is using the board, so check-ins are saved for the right child.
+        $childID = (int) $request->input('childID');
+        if ($this->findChild($request, $childID) === null) {
+            return redirect()->route('board.index')->with('status', 'Please choose which child is using the board.');
+        }
+
         // Mode is a screen state, not board data (DB P2 rule 9).
         $request->session()->put('board.childMode', true);
+        $request->session()->put('board.childID', $childID);
 
         return redirect()->route('board.child');
     }
@@ -112,9 +120,104 @@ class CommunicationController extends Controller
             return redirect()->route('board.index');
         }
 
+        $child = $this->findChild($request, (int) $request->session()->get('board.childID'));
+
         return view('board.child', [
             'board' => $this->board($request),
             'symbolsByCategory' => $this->symbolsByCategory($request),
+            'child' => $child,
+            'todayCheckIn' => $child ? $this->todayCheckIn($request, (int) $child['childID']) : null,
+        ]);
+    }
+
+    // ---- UC008: Daily check-in ("How was your day?") ------------------------
+
+    public function dailyCheckIn(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->get('board.childMode') !== true) {
+            return redirect()->route('board.index');
+        }
+
+        $child = $this->findChild($request, (int) $request->session()->get('board.childID'));
+        abort_if($child === null, 404);
+
+        return view('board.checkin', [
+            'child' => $child,
+            'feelings' => DemoData::checkInFeelings(),
+            'todayCheckIn' => $this->todayCheckIn($request, (int) $child['childID']),
+        ]);
+    }
+
+    /** Saves today's check-in. One per child per day: saving again replaces today's entry. */
+    public function saveDailyCheckIn(Request $request): RedirectResponse
+    {
+        if ($request->session()->get('board.childMode') !== true) {
+            return redirect()->route('board.index');
+        }
+
+        $child = $this->findChild($request, (int) $request->session()->get('board.childID'));
+        abort_if($child === null, 404);
+
+        $data = $request->validate([
+            'feeling' => ['required', 'in:'.implode(',', array_keys(DemoData::checkInFeelings()))],
+            // Prototype: the drawing arrives as a PNG data URL. Real build: stored as a PNG file (drawingFile).
+            'drawing' => ['nullable', 'string', 'starts_with:data:image/png;base64,', 'max:2000000'],
+        ], [
+            'feeling.required' => 'Pick how you feel today.',
+        ]);
+
+        $today = date('Y-m-d');
+        $checkIns = array_values(array_filter(
+            $this->checkIns($request),
+            fn (array $c) => ! ((int) $c['childID'] === (int) $child['childID'] && $c['date'] === $today)
+        ));
+
+        $checkIns[] = [
+            'checkInID' => (collect($this->checkIns($request))->max('checkInID') ?? 0) + 1,
+            'childID' => (int) $child['childID'],
+            'boardID' => $this->board($request)['boardID'],
+            'date' => $today,
+            'feeling' => $data['feeling'],
+            'drawingFile' => $data['drawing'] ?? null,
+        ];
+        $request->session()->put('demo.checkins', $checkIns);
+
+        return redirect()->route('board.child')->with('notice', 'Thank you! Your day is saved.');
+    }
+
+    // ---- UC007: Feelings history (parent) -----------------------------------
+
+    public function viewFeelingsHistory(Request $request): View
+    {
+        $children = $this->children($request);
+        $child = $this->findChild($request, (int) $request->query('child', $children[0]['childID'] ?? 0)) ?? ($children[0] ?? null);
+
+        $month = $request->query('month', date('Y-m'));
+        if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+
+        $entries = $child === null ? [] : collect($this->checkIns($request))
+            ->filter(fn (array $c) => (int) $c['childID'] === (int) $child['childID'] && str_starts_with($c['date'], $month))
+            ->sortByDesc('date')
+            ->values()
+            ->all();
+
+        $counts = [];
+        foreach (array_keys(DemoData::checkInFeelings()) as $feeling) {
+            $counts[$feeling] = count(array_filter($entries, fn (array $c) => $c['feeling'] === $feeling));
+        }
+
+        return view('board.history', [
+            'children' => $children,
+            'child' => $child,
+            'month' => $month,
+            'prevMonth' => date('Y-m', strtotime($month.'-01 -1 month')),
+            'nextMonth' => date('Y-m', strtotime($month.'-01 +1 month')),
+            'entries' => $entries,
+            'byDate' => collect($entries)->keyBy('date')->all(),
+            'counts' => $counts,
+            'feelings' => DemoData::checkInFeelings(),
         ]);
     }
 
@@ -135,7 +238,7 @@ class CommunicationController extends Controller
         }
 
         RateLimiter::clear($key);
-        $request->session()->forget('board.childMode');
+        $request->session()->forget(['board.childMode', 'board.childID']);
 
         return redirect()->route('board.index')->with('status', 'Child Mode is off.');
     }
@@ -152,6 +255,27 @@ class CommunicationController extends Controller
         $symbol['imageFile'] = null;
 
         return $symbol;
+    }
+
+    private function children(Request $request): array
+    {
+        return $request->session()->get('demo.children', DemoData::children());
+    }
+
+    private function findChild(Request $request, int $childID): ?array
+    {
+        return collect($this->children($request))->first(fn (array $c) => (int) $c['childID'] === $childID);
+    }
+
+    private function checkIns(Request $request): array
+    {
+        return $request->session()->get('demo.checkins', DemoData::dailyCheckIns());
+    }
+
+    private function todayCheckIn(Request $request, int $childID): ?array
+    {
+        return collect($this->checkIns($request))
+            ->first(fn (array $c) => (int) $c['childID'] === $childID && $c['date'] === date('Y-m-d'));
     }
 
     private function board(Request $request): array

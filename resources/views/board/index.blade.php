@@ -78,11 +78,9 @@
                 <p>Set up your child's communication board</p>
             </div>
             <div class="bd-btn-row">
+                <a href="{{ route('board.history') }}" class="bd-btn" style="text-decoration:none;">Feelings History</a>
                 <button type="button" class="bd-btn" onclick="openSettings()">Board Settings</button>
-                <form method="POST" action="{{ route('board.child.enter') }}">
-                    @csrf
-                    <button type="submit" class="bd-btn bd-btn-sage">Start Child Mode</button>
-                </form>
+                <button type="button" class="bd-btn bd-btn-sage" onclick="openOverlay('child-overlay')">Start Child Mode</button>
             </div>
         </div>
 
@@ -172,6 +170,30 @@
         <form method="POST" id="delete-form" class="hidden">
             @csrf
             @method('DELETE')
+        </form>
+    </div>
+</div>
+
+{{-- Who is using the board? (picked before Child Mode, so check-ins are saved for the right child) --}}
+<div class="overlay" id="child-overlay">
+    <div class="dialog" role="dialog" aria-labelledby="child-title">
+        <h2 id="child-title">Who is using the board?</h2>
+        <form method="POST" action="{{ route('board.child.enter') }}">
+            @csrf
+            <div class="field">
+                @forelse ($children as $i => $child)
+                    <label class="d-flex align-items-center gap-2 mb-2" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer;">
+                        <input type="radio" name="childID" value="{{ $child['childID'] }}" @checked($i === 0)>
+                        <span style="font-weight:700;">{{ $child['fullName'] }}</span>
+                    </label>
+                @empty
+                    <p class="hint">Add a child profile first (Child Profiles).</p>
+                @endforelse
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="bd-btn" onclick="closeOverlay('child-overlay')">Cancel</button>
+                <button type="submit" class="bd-btn bd-btn-sage" @disabled(count($children) === 0)>Start Child Mode</button>
+            </div>
         </form>
     </div>
 </div>

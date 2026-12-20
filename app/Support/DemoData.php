@@ -353,6 +353,51 @@ class DemoData
         return $symbols;
     }
 
+    // ---- P004 upgrade (20 Dec): daily check-in + feelings history -------------
+    // DailyCheckIn: checkInID, childID, boardID, date, feeling, drawingFile (optional).
+    // One check-in per child per day. Prototype: drawings are kept in the session as image data.
+
+    /** Feelings a child can pick at the daily check-in (feeling => emoji). */
+    public static function checkInFeelings(): array
+    {
+        return [
+            'Happy' => '😊',
+            'Calm' => '😌',
+            'Tired' => '🥱',
+            'Sad' => '😢',
+            'Scared' => '😨',
+            'Angry' => '😠',
+        ];
+    }
+
+    /** About three weeks of demo check-ins for both demo children (today is left empty). */
+    public static function dailyCheckIns(): array
+    {
+        $patterns = [
+            1 => ['Happy', 'Happy', 'Calm', 'Sad', 'Happy', 'Tired', 'Happy', 'Angry', 'Calm', 'Happy',
+                  'Happy', 'Sad', 'Calm', 'Happy', 'Tired', 'Happy', 'Scared', 'Happy', 'Calm', 'Happy'],
+            2 => ['Calm', 'Angry', 'Tired', 'Happy', 'Sad', 'Calm', 'Happy', 'Angry', 'Sad', 'Calm',
+                  'Happy', 'Tired', 'Angry', 'Calm', 'Happy', 'Sad', 'Calm', 'Happy', 'Tired', 'Calm'],
+        ];
+
+        $checkIns = [];
+        $id = 1;
+        foreach ($patterns as $childID => $feelings) {
+            foreach ($feelings as $daysAgo => $feeling) {
+                $checkIns[] = [
+                    'checkInID' => $id++,
+                    'childID' => $childID,
+                    'boardID' => 1,
+                    'date' => date('Y-m-d', strtotime('-'.($daysAgo + 1).' days')),
+                    'feeling' => $feeling,
+                    'drawingFile' => null,
+                ];
+            }
+        }
+
+        return $checkIns;
+    }
+
     public static function childModeExitPassword(): string
     {
         return '1234';
