@@ -40,3 +40,18 @@
 - [ ] All forms redirect with visible flash messages (no database connection errors).
 - [ ] All Risk Level badges and filters use `Low`, `Moderate`, and `High`.
 - [ ] All screening views include the disclaimer: *"Screening results only, not a diagnosis."*
+
+## 4. Parent Role Flow — M-CHAT-R™ Screening (UC002 & UC003)
+
+| Step | Module | Screen / Action | URL | Expected Result |
+|---|---|---|---|---|
+| 1 | P001 (Account) | Login Page | `http://earlyconnect-grp7.test` | Click **Enter as Parent** to store the `parent` role in session (`Siti Aminah`). |
+| 2 | P001 (Account) | Parent Dashboard | `http://earlyconnect-grp7.test` | Displays Parent Dashboard; click **Open** on the **Screening** card or **M-CHAT-R Screening** in the sidebar. |
+| 3 | P002 (Screening) | Select Child (`screening.index`) | `http://earlyconnect-grp7.test` | Lists children (`Aisyah binti Ahmad`, `Hakim bin Ahmad`) with M-CHAT-R eligibility (16–30 months) and any saved draft banner. |
+| 4 | P002 (Screening) | Child Information & Guidelines (`screening.start`) | `http://earlyconnect-grp7.test` | Displays selected child's details, Important Information box, and **Start Screening** button. |
+| 5 | P002 (Screening) | M-CHAT-R Questionnaire (`screening.form`) | `http://earlyconnect-grp7.test` | Displays 20-question checklist (`Soalan 1–20`) with `1–20` progress tracker, **Previous/Next**, and **Save Draft** (`POST /screening/draft`). |
+| 6 | P002 (Screening) | Screening Complete (`screening.result`) | `http://earlyconnect-grp7.test` | Displays confirmation screen (`20 of 20 questions completed`) after `POST /screening/submit`, with **View screening results** button. |
+| 7 | P002 (Screening) | Screening Results (`screening.result`) | `http://earlyconnect-grp7.test` | Displays M-CHAT-R score (`0–20`), risk classification (`Low`, `Moderate`, `High`), recommended next steps, and disclaimer. |
+| 8 | P002 (Screening) | Download Summary PDF (`screening.pdf`) | `http://earlyconnect-grp7.test` | Opens print-ready / Save-as-PDF clinical summary report (`window.print()`). |
+| 9 | P002 (Screening) | Screening History (`screening.history`) | `http://earlyconnect-grp7.test` | Displays table of past screenings with **Details**, **PDF**, and **Delete** (`DELETE /screening/history/{id}`) actions. |
+| 10 | P002 (Screening) | Screening Details (`screening.detail`) | `http://earlyconnect-grp7.test` | Displays full breakdown of all 20 questions and submitted parent answers (`Ya`,`Tidak`). |

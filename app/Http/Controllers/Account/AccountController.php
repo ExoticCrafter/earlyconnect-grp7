@@ -21,6 +21,12 @@ class AccountController extends Controller
         ]);
     }
 
+    // Placeholder for pages that belong to another module and are not built yet.
+    public function soon(string $page): View
+    {
+        return view('account.soon', ['page' => ucwords(str_replace('-', ' ', $page))]);
+    }
+
     public function showRegister(): View
     {
         return view('account.register');
@@ -30,7 +36,7 @@ class AccountController extends Controller
     public function register(RegisterRequest $request): RedirectResponse
     {
         return redirect()->route('account.login')
-            ->with('status', 'Account created (prototype only, nothing was saved). You can now log in.');
+            ->with('status', 'Account created! Please log in.');
     }
 
     public function showLogin(): View

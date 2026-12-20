@@ -12,10 +12,13 @@ Route::prefix('board')->name('board.')
         // Child Mode (UC008). These stay open while Child Mode is on.
         Route::get('/child', [CommunicationController::class, 'childBoard'])->name('child');
         Route::post('/child/exit', [CommunicationController::class, 'exitChildMode'])->name('child.exit');
+        Route::get('/child/checkin', [CommunicationController::class, 'dailyCheckIn'])->name('checkin');
+        Route::post('/child/checkin', [CommunicationController::class, 'saveDailyCheckIn'])->name('checkin.store');
 
         // Parent pages (UC007). Locked while Child Mode is on.
         Route::middleware(LockChildMode::class)->group(function () {
             Route::get('/', [CommunicationController::class, 'index'])->name('index');
+            Route::get('/history', [CommunicationController::class, 'viewFeelingsHistory'])->name('history');
             Route::put('/settings', [CommunicationController::class, 'updateSettings'])->name('settings.update');
 
             Route::get('/symbols/create', [CommunicationController::class, 'createSymbol'])->name('symbols.create');

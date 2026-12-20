@@ -17,6 +17,8 @@
         body { margin: 0; background: var(--bg); color: var(--ink);
                font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .page { padding: 24px; max-width: 1440px; margin: 0 auto; }
+        .checkin-btn { background: var(--sage); color: var(--sage-ink); text-decoration: none; font-weight: 800; font-size: 18px;
+                       padding: 12px 22px; border-radius: 999px; }
         .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
         .badge { background: var(--sage); color: var(--sage-ink); font-weight: 700; font-size: 15px;
                  padding: 9px 16px; border-radius: 999px; }
@@ -72,11 +74,20 @@
 <body>
 <div class="page">
     <div class="top">
-        <span class="badge">Child Mode</span>
+        <span class="badge">Child Mode{{ $child ? ' · '.explode(' ', $child['fullName'])[0] : '' }}</span>
+        <span style="display:flex; gap:12px; align-items:center;">
+        <a href="{{ route('board.checkin') }}" class="checkin-btn">
+            @if ($todayCheckIn)
+                {{ \App\Support\DemoData::checkInFeelings()[$todayCheckIn['feeling']] ?? '✅' }} Today: done
+            @else
+                🌙 How was your day?
+            @endif
+        </a>
         <button type="button" class="exit" onclick="openExit()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             Exit
         </button>
+        </span>
     </div>
 
     @if (session('notice'))
