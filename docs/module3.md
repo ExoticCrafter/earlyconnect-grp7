@@ -2,7 +2,7 @@
 
 Owner: Muhammad Hafiz Bin Suhaili. Branch: `feat/p003-reporting`. Use cases: UC005 (Reminders & Notifications), UC006 (NGO Reporting & Dashboard).
 Source of names and attributes: Global Conceptual ERD (`Rahh.pdf` Section 3.2) and `EarlyConnectCore.md`. Rules: `EarlyConnectCore.md` > `CorrectionSuggestion.md` > SDD.
-Phase: clickable prototype (no database, migrations, models or tests yet; demo data from arrays in `app/Support/DemoData.php`).
+Phase: clickable prototype (no application database models or migrations; demo data starts in `app/Support/DemoData.php` and parent changes are held in the session).
 
 ## 1. Conflicts resolved & scope decisions
 - **Hierarchy applied:** `EarlyConnectCore.md` overrides the SDD for Phase 0 behavior, file paths, and shared method names; `CorrectionSuggestion.md` overrides SDD architectural defects.
@@ -13,14 +13,14 @@ Phase: clickable prototype (no database, migrations, models or tests yet; demo d
 - **Phase 0 overrides:** Forms redirect with flash messages without DB persistence; email triggers and PDF/Excel exports display `"Prototype only"`.
 
 ## 2. Use cases
-**UC005 Reminders & Notifications.** Logged-in parents view and configure automated or scheduled reminders (incomplete screening, re-screening, and follow-up) per child, toggling `isEnabled`, choosing `dueDate`, preferred reminder time, and delivery `method` (`in-app` or `email`). In-app reminders due today appear in the parent's notification bell/list. In the real build, `sendReminder()` runs as a scheduled command and updates `sentAt` after dispatch; in Phase 0, triggering a test send flashes `"Prototype only"`.
+**UC005 Reminders & Notifications.** Logged-in parents first choose a child from their current Child Profiles, sourced from the same prototype session data. The settings page then shows only that child's incomplete-screening, re-screening, and follow-up reminders, with `isEnabled`, `dueDate`, preferred reminder time, and delivery `method` (`in-app` or `email`) saved to the session. Appointment-with-psychologist reminders are shown as disabled **Coming soon** options until that feature is implemented. In-app reminders due today appear in the parent's notification bell/list. In the real build, `sendReminder()` runs as a scheduled command and updates `sentAt` after dispatch; in the prototype, triggering a test send simulates the notification.
 
 **UC006 NGO Reporting & Dashboard.** Logged-in NGO Administrators access the statistics dashboard displaying screening KPIs (detection accuracy, today's records, risk breakdown, regional/state distribution, and detection trends) and browse completed screening records. Admins filter records by `riskLevel` (`All`, `Low`, `Moderate`, `High`) and export summary reports as PDF or Excel (flashing `"Prototype only"` in Phase 0).
 
 ## 3. Screens and routes (route names start with `reporting.`)
 | Screen (view in `resources/views/reporting/`) | Method and URL | Route name | Controller method |
 |---|---|---|---|
-| `reminders.blade.php` | GET `/reporting/reminders` | `reporting.reminders.index` | `ReminderController@index` |
+| `reminders.blade.php` | GET `/reporting/reminders` | `reporting.reminders` | `ReminderController@index` |
 | (form post) | PUT `/reporting/reminders/{reminderID}` | `reporting.reminders.update` | `ReminderController@updateReminderSetting` |
 | (prototype trigger) | POST `/reporting/reminders/{reminderID}/send` | `reporting.reminders.send` | `ReminderController@sendReminder` |
 | `dashboard.blade.php` | GET `/reporting/dashboard` | `reporting.dashboard` | `ReportController@dashboard` |
@@ -51,13 +51,13 @@ All routes live in `routes/modules/reporting.php`. Controllers live in `app/Http
 - Prototype data: demo reminders, statistics, and screening records in `app/Support/DemoData.php`.
 
 ## 6. Checks that prove it works (prototype: click-through)
-1. `/reporting/reminders`: displays parent's child reminders; toggling status or updating `dueDate` and clicking **Save changes** redirects back with a success flash message.
-2. Clicking **Send Test Reminder** displays `"Prototype only: Email/In-App reminder dispatch simulated."`
+1. `/reporting/reminders`: first displays the current Child Profiles as a chooser without all reminder forms. Choosing a child shows only that child's incomplete-screening, re-screening, and follow-up options. Adding, editing, or removing a child profile is reflected in the chooser and settings; saving a reminder setting returns to that child's settings and persists it in the prototype session.
+2. Clicking **Send test reminder** shows a prototype-only message for the selected reminder and child; no real email or notification is sent.
 3. `/reporting/dashboard`: renders KPI summary cards, client list, detection trend chart, and state distribution without errors.
 4. `/reporting/records`: selecting `Low`, `Moderate`, or `High` in the Risk Level dropdown filters the displayed screening records; clicking **Export PDF** or **Export Excel** flashes `"Prototype only"`.
 5. No dead buttons or error pages across UC005 and UC006.
 
-Later (Phase 1) feature tests: `tests/Feature/Reporting/ReminderSettingTest`, `SendReminderCommandTest`, `AdminDashboardTest`, `ReportFilterExportTest`.
+Current prototype feature coverage: `tests/Feature/Reporting/ReminderSettingTest` checks child-profile synchronization, parent-role access, and saving settings to the session. Planned Phase 1 feature tests: `SendReminderCommandTest`, `AdminDashboardTest`, and `ReportFilterExportTest`.
 
 ## 7. Questions for the PM (from Section 9 TBD)
 1. **Excel export:** Confirmed in scope alongside PDF per `CorrectionSuggestion.md`—confirm preferred library for Phase 1 (`maatwebsite/excel` vs native CSV/XML).
