@@ -9,8 +9,7 @@
                 <p style="color:#6B756E; font-size:0.88rem; margin:0.2rem 0 0;">Overview of M-CHAT-R screening activity and risk trends (Screening only, not a diagnosis)</p>
             </div>
             <div style="display:flex; gap:0.6rem;">
-                <a href="{{ route('reporting.export', 'pdf') }}" style="background:#FFFFFF; border:1px solid #DCDAD0; color:#2F3E34; text-decoration:none; padding:0.5rem 0.95rem; border-radius:10px; font-size:0.85rem; font-weight:600;">Export PDF</a>
-                <a href="{{ route('reporting.export', 'excel') }}" style="background:#D9E5D6; color:#233329; text-decoration:none; padding:0.5rem 0.95rem; border-radius:10px; font-size:0.85rem; font-weight:600;">Export Excel</a>
+                <a href="{{ route('reporting.export', 'pdf') }}" style="background:#D9E5D6; border:1px solid #B5C9B0; color:#233329; text-decoration:none; padding:0.5rem 0.95rem; border-radius:10px; font-size:0.85rem; font-weight:700;">Export PDF</a>
             </div>
         </div>
 

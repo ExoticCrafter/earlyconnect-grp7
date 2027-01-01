@@ -9,8 +9,8 @@
                 <p style="color:#6B756E; font-size:0.88rem; margin:0;">Autism Early Screening Support System &bull; Screening results only, not a diagnosis</p>
             </div>
             <div style="display:flex; gap:0.6rem;">
-                <a href="{{ route('reporting.export', 'pdf') }}" style="background:#FFFFFF; border:1px solid #DCDAD0; color:#2F3E34; text-decoration:none; padding:0.55rem 1rem; border-radius:10px; font-size:0.85rem; font-weight:600;">Export PDF</a>
-                <a href="{{ route('reporting.export', 'excel') }}" style="background:#D9E5D6; color:#233329; text-decoration:none; padding:0.55rem 1rem; border-radius:10px; font-size:0.85rem; font-weight:600;">Export Excel</a>
+                <a href="{{ route('reporting.export', 'pdf') }}" style="background:#D9E5D6; border:1px solid #B5C9B0; color:#233329; text-decoration:none; padding:0.55rem 1rem; border-radius:10px; font-size:0.85rem; font-weight:700;">Export PDF</a>
+                <a href="{{ route('reporting.follow-ups.index') }}" style="background:#FFFFFF; border:1px solid #DCDAD0; color:#2F3E34; text-decoration:none; padding:0.55rem 1rem; border-radius:10px; font-size:0.85rem; font-weight:700;">Manage follow-ups</a>
             </div>
         </div>
 
@@ -43,6 +43,7 @@
                         <th style="padding:0.85rem 0.75rem;">Screening Time</th>
                         <th style="padding:0.85rem 0.75rem;">Score</th>
                         <th style="padding:0.85rem 0.75rem;">Risk level</th>
+                        <th style="padding:0.85rem 0.75rem;">Follow-up</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,10 +66,17 @@
                                     {{ $row['riskLevel'] }}
                                 </span>
                             </td>
+                            <td style="padding:0.85rem 0.75rem;">
+                                @if (in_array($row['riskLevel'], ['Moderate', 'High'], true))
+                                    <a href="{{ route('reporting.follow-ups.edit', $row['screeningID']) }}">Manage follow-up</a>
+                                @else
+                                    <span style="color:#6B756E;">Not indicated</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="padding:1.5rem; text-align:center; color:#6B756E;">No screening records match the selected risk level.</td>
+                            <td colspan="7" style="padding:1.5rem; text-align:center; color:#6B756E;">No screening records match the selected risk level.</td>
                         </tr>
                     @endforelse
                 </tbody>

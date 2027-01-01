@@ -27,6 +27,7 @@
     $adminNav = [
         ['NGO Dashboard',       'reporting.dashboard',    'reporting.dashboard',   'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
         ['Screening Records',   'reporting.records',      'reporting.records',     'M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4'],
+        ['Therapist Follow-ups', 'reporting.follow-ups.index', 'reporting.follow-ups.*', 'M8 3v3m8-3v3M4 9h16M5 5h14v15H5zM8 13h3m-3 3h7'],
     ];
     $nav = $isAdmin ? $adminNav : $parentNav;
     $home = $isAdmin ? (Route::has('reporting.dashboard') ? route('reporting.dashboard') : url('/')) : route('account.dashboard');
