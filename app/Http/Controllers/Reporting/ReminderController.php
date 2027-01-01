@@ -30,11 +30,22 @@ class ReminderController extends Controller
         }
 
         $remindersByChild = collect($reminders)->groupBy('childID');
+        $todayDate = now()->toDateString();
+        $upcomingReminders = collect($reminders)
+            ->filter(fn (array $reminder): bool => $reminder['isEnabled'] && $reminder['dueDate'] >= $todayDate)
+            ->sortBy(fn (array $reminder): string => $reminder['dueDate'].' '.$reminder['reminderTime'].' '.$reminder['childName'])
+            ->values();
 
         return view('reporting.reminders', [
             'children' => $children,
             'remindersByChild' => $remindersByChild,
             'selectedChild' => $selectedChild,
+            'todayDate' => $todayDate,
+            'upcomingReminders' => $upcomingReminders->take(5),
+            'upcomingReminderCount' => $upcomingReminders->count(),
+            'todayReminderCount' => $upcomingReminders
+                ->filter(fn (array $reminder): bool => $reminder['dueDate'] === $todayDate)
+                ->count(),
             'selectedChildReminders' => $selectedChild
                 ? $remindersByChild->get($selectedChild['childID'], collect())
                 : collect(),

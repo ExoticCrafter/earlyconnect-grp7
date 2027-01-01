@@ -22,18 +22,87 @@ class ReminderSettingTest extends TestCase
             ->assertSee('Aisyah binti Ahmad')
             ->assertSee('Hakim bin Ahmad')
             ->assertSee('Nur Aisyah')
-            ->assertSee('Choose a child')
+            ->assertSeeInOrder(['Upcoming reminders', 'Choose a child'])
             ->assertDontSee('Incomplete Screening');
 
         $this->get(route('reporting.reminders', ['child_id' => 3]))
             ->assertOk()
+            ->assertSee('Upcoming reminders')
             ->assertSee('Nur Aisyah')
+            ->assertSee('Hakim bin Ahmad')
             ->assertSee('Incomplete Screening')
             ->assertSee('Re-screening')
             ->assertSee('Follow-up')
             ->assertSee('Appointment with psychologist')
             ->assertSee('Coming soon')
-            ->assertDontSee('Hakim bin Ahmad');
+            ->assertViewHas('selectedChild', fn (array $child): bool => $child['childID'] === 3)
+            ->assertViewHas('selectedChildReminders', fn ($reminders): bool => $reminders->every(
+                fn (array $reminder): bool => $reminder['childID'] === 3
+            ));
+    }
+
+    public function test_upcoming_summary_shows_the_first_five_enabled_reminders_due_today_or_later(): void
+    {
+        $this->travelTo('2025-01-01 08:00:00');
+
+        $makeReminder = fn (
+            int $reminderID,
+            int $childID,
+            string $reminderType,
+            bool $isEnabled,
+            string $dueDate,
+            string $reminderTime
+        ): array => [
+            'reminderID' => $reminderID,
+            'parentID' => 1,
+            'childID' => $childID,
+            'childName' => $childID === 1 ? 'Aisyah binti Ahmad' : 'Hakim bin Ahmad',
+            'reminderType' => $reminderType,
+            'isEnabled' => $isEnabled,
+            'dueDate' => $dueDate,
+            'reminderTime' => $reminderTime,
+            'method' => 'in-app',
+            'sentAt' => null,
+        ];
+
+        $this->withSession([
+            'role' => 'parent',
+            'demo.children' => DemoData::children(),
+            'demo.reminders' => [
+                $makeReminder(10, 1, 'Re-screening', true, '2025-01-01', '09:00'),
+                $makeReminder(11, 2, 'Follow-up', true, '2025-01-01', '08:00'),
+                $makeReminder(12, 1, 'Incomplete Screening', true, '2025-01-02', '07:00'),
+                $makeReminder(13, 2, 'Incomplete Screening', true, '2025-01-02', '09:00'),
+                $makeReminder(14, 1, 'Follow-up', true, '2025-01-03', '10:00'),
+                $makeReminder(15, 2, 'Re-screening', true, '2025-01-04', '10:00'),
+                $makeReminder(16, 2, 'Follow-up', true, '2024-12-31', '10:00'),
+                $makeReminder(17, 1, 'Re-screening', false, '2025-01-01', '07:00'),
+            ],
+        ]);
+
+        $this->get(route('reporting.reminders'))
+            ->assertOk()
+            ->assertViewHas('upcomingReminderCount', 6)
+            ->assertViewHas('upcomingReminders', fn ($reminders): bool => $reminders
+                ->pluck('reminderID')
+                ->all() === [11, 10, 12, 13, 14])
+            ->assertSee('Due today')
+            ->assertSee('Showing the next 5 of 6 upcoming reminders')
+            ->assertSee(route('reporting.reminders', ['child_id' => 2]));
+    }
+
+    public function test_upcoming_summary_shows_an_empty_state_when_no_reminders_are_enabled(): void
+    {
+        $this->withSession([
+            'role' => 'parent',
+            'demo.children' => DemoData::children(),
+            'demo.reminders' => [],
+        ]);
+
+        $this->get(route('reporting.reminders'))
+            ->assertOk()
+            ->assertSee('No upcoming reminders')
+            ->assertSeeInOrder(['Upcoming reminders', 'Choose a child']);
     }
 
     public function test_reminder_child_name_tracks_profile_edits(): void
