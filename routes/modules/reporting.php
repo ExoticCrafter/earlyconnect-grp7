@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Reporting\FollowUpAppointmentController;
 use App\Http\Controllers\Reporting\ReminderController;
 use App\Http\Controllers\Reporting\ReportController;
 use App\Http\Middleware\Account\RequireDemoRole;
@@ -17,4 +18,10 @@ Route::prefix('reporting')->name('reporting.')->group(function () {
     Route::get('/dashboard', [ReportController::class, 'dashboard'])->name('dashboard');
     Route::get('/records', [ReportController::class, 'filterByRisk'])->name('records');
     Route::get('/export/{format}', [ReportController::class, 'generateReport'])->name('export');
+
+    Route::middleware(RequireDemoRole::class.':admin')->group(function () {
+        Route::get('/follow-ups', [FollowUpAppointmentController::class, 'index'])->name('follow-ups.index');
+        Route::get('/follow-ups/{screeningID}', [FollowUpAppointmentController::class, 'edit'])->name('follow-ups.edit');
+        Route::put('/follow-ups/{screeningID}', [FollowUpAppointmentController::class, 'update'])->name('follow-ups.update');
+    });
 });

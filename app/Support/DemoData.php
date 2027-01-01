@@ -141,6 +141,51 @@ class DemoData
             ['screeningID' => 107, 'date' => '04/11/2026', 'child' => 'Kavitha', 'family' => 'Ramanathan', 'time' => '05:15 pm', 'totalScore' => 2, 'riskLevel' => 'Low'],
         ];
     }
+
+    public static function therapists(): array
+    {
+        return [
+            ['therapistID' => 1, 'name' => 'Nur Aina Farah', 'specialty' => 'Early childhood support', 'maxActiveCases' => 3],
+            ['therapistID' => 2, 'name' => 'Amirul Rahman', 'specialty' => 'Family support', 'maxActiveCases' => 3],
+            ['therapistID' => 3, 'name' => 'Lim Wei Lin', 'specialty' => 'Developmental support', 'maxActiveCases' => 2],
+        ];
+    }
+
+    /**
+     * Prototype follow-ups are keyed by screening ID until Phase 1 has child and appointment records.
+     *
+     * @return array<int, array{therapistID: int|null, appointmentDate: string|null, appointmentTime: string|null, status: string}>
+     */
+    public static function followUpAppointments(): array
+    {
+        return [
+            101 => [
+                'therapistID' => null,
+                'appointmentDate' => null,
+                'appointmentTime' => null,
+                'status' => 'to_contact',
+            ],
+            103 => [
+                'therapistID' => 1,
+                'appointmentDate' => now()->addDays(2)->toDateString(),
+                'appointmentTime' => '10:00',
+                'status' => 'scheduled',
+            ],
+            104 => [
+                'therapistID' => 2,
+                'appointmentDate' => null,
+                'appointmentTime' => null,
+                'status' => 'to_contact',
+            ],
+            106 => [
+                'therapistID' => null,
+                'appointmentDate' => null,
+                'appointmentTime' => null,
+                'status' => 'to_contact',
+            ],
+        ];
+    }
+
     // =====================================================================
     // P002 Screening  - add your demo data here
         public static function mchatQuestions(): array

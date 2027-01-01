@@ -36,7 +36,7 @@ class ReportController extends Controller
 
     public function generateReport(string $format): RedirectResponse
     {
-        abort_unless(in_array(strtolower($format), ['pdf', 'excel'], true), 404);
+        abort_unless(strtolower($format) === 'pdf', 404);
 
         $label = strtoupper($format);
 
