@@ -15,6 +15,13 @@
     .btn-ec:hover{background:var(--ec-green-d);color:var(--ec-ink)}
     .btn-ec-outline{background:var(--ec-card);border:1px solid var(--ec-line);color:var(--ec-ink);font-weight:600;font-size:.85rem;border-radius:12px;padding:.7rem 1.2rem}
     .btn-ec-outline:hover{background:#f1eee2;color:var(--ec-ink)}
+    .table.ec-screening-table > :not(caption) > * > *{color:var(--ec-ink);background-color:transparent;border-bottom:1px solid var(--ec-line);box-shadow:none}
+    .table.ec-screening-table > thead > tr > th{padding:1rem .9rem;background-color:var(--ec-green);border-bottom:1px solid var(--ec-line);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+    .table.ec-screening-table > tbody > tr:last-child > td{border-bottom:0}
+    .ec-risk-badge{display:inline-flex;align-items:center;padding:.38rem .7rem;border:1px solid transparent;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+    .ec-risk-badge--low{background:#e9f2e6;border-color:#d3e2cf;color:#35563a}
+    .ec-risk-badge--moderate{background:#fbf0d7;border-color:#f0dfb5;color:#795717}
+    .ec-risk-badge--high{background:#f8e5e2;border-color:#edcfca;color:#873e37}
     a{color:var(--ec-ink)}
     .ec-alert{border-radius:12px;font-size:.8rem;font-weight:700;padding:.7rem 1rem;text-align:center}
     .ec-alert.ok{background:#e9f5e4;border:2px solid #5fb15a;color:#2f7a2b;text-transform:uppercase;letter-spacing:.02em}

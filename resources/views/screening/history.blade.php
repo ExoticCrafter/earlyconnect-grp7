@@ -18,28 +18,6 @@
             min-width: 920px;
         }
 
-        .screening-history__table th {
-            padding: 1rem .9rem;
-            background: #f1efe3;
-            border-bottom: 1px solid var(--ec-line);
-            color: var(--ec-ink);
-            font-size: .72rem;
-            letter-spacing: .04em;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .screening-history__table td {
-            padding: 1rem .9rem;
-            background: transparent;
-            border-bottom: 1px solid var(--ec-line);
-            vertical-align: middle;
-        }
-
-        .screening-history__table tbody tr:last-child td {
-            border-bottom: 0;
-        }
-
         .screening-history__child {
             color: var(--ec-ink);
             font-weight: 700;
@@ -50,35 +28,6 @@
             margin-top: .2rem;
             color: var(--ec-muted);
             font-size: .76rem;
-        }
-
-        .screening-history__risk {
-            display: inline-flex;
-            align-items: center;
-            padding: .38rem .7rem;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            font-size: .78rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .screening-history__risk--low {
-            background: #e9f2e6;
-            border-color: #d3e2cf;
-            color: #35563a;
-        }
-
-        .screening-history__risk--moderate {
-            background: #fbf0d7;
-            border-color: #f0dfb5;
-            color: #795717;
-        }
-
-        .screening-history__risk--high {
-            background: #f8e5e2;
-            border-color: #edcfca;
-            color: #873e37;
         }
 
         .screening-history__actions {
@@ -158,7 +107,7 @@
                 grid-column: 1 / -1;
             }
 
-            .screening-history__table td {
+            .table.ec-screening-table tbody td {
                 min-width: 0;
                 padding: 0;
                 border: 0;
@@ -207,7 +156,7 @@
     <section class="ec-panel p-3 p-md-4" aria-labelledby="previous-screenings-heading">
         <h2 id="previous-screenings-heading" class="h5 mb-3">Previous screenings</h2>
         <div class="table-responsive screening-history__table-wrap">
-            <table class="table screening-history__table align-middle mb-0">
+            <table class="table ec-screening-table screening-history__table align-middle mb-0">
                 <caption class="visually-hidden">Previous screening results for your children</caption>
                 <thead>
                     <tr>
@@ -223,9 +172,9 @@
                         @php
                             $risk = $item['risk_level'] ?? 'Low';
                             $riskClass = match ($risk) {
-                                'High' => 'screening-history__risk--high',
-                                'Moderate' => 'screening-history__risk--moderate',
-                                default => 'screening-history__risk--low',
+                                'High' => 'ec-risk-badge--high',
+                                'Moderate' => 'ec-risk-badge--moderate',
+                                default => 'ec-risk-badge--low',
                             };
                         @endphp
                         <tr>
@@ -236,7 +185,7 @@
                             <td data-label="Date screened">{{ \Carbon\Carbon::parse($item['date'])->format('j M Y') }}</td>
                             <td data-label="Score"><strong>{{ $item['score'] }} out of 20</strong></td>
                             <td data-label="Result">
-                                <span class="screening-history__risk {{ $riskClass }}">{{ $risk }} risk</span>
+                                <span class="ec-risk-badge {{ $riskClass }}">{{ $risk }} risk</span>
                             </td>
                             <td data-label="What you can do" class="screening-history__actions-cell">
                                 <div class="screening-history__actions">
